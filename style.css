@@ -23,6 +23,11 @@
     box-sizing: border-box;
 }
 
+/* Prevent any element from causing horizontal scroll */
+html {
+    overflow-x: hidden;
+}
+
 /* FIX 1: min-height instead of height so content can grow freely.
    FIX 2: padding-bottom reserves space for the fixed footer. */
 body {
@@ -34,6 +39,7 @@ body {
     display: flex;
     flex-direction: column;
     padding-bottom: var(--footer-height);
+    overflow-x: hidden;
 }
 
 /* ─── Layout Architecture ─────────────────────────────────────────── */
@@ -58,6 +64,7 @@ body {
     border-right: 1px solid var(--border);
     /* Each column scrolls on its own — body itself doesn't scroll on desktop */
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: none;
 }
 
@@ -208,6 +215,7 @@ body {
     flex-direction: column;
     gap: 48px;
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: none;
 }
 
@@ -365,8 +373,6 @@ body {
 
 /* ─── Footer ──────────────────────────────────────────────────────── */
 
-/* FIX 6: Footer stays fixed on desktop. padding-bottom on body prevents
-   it from covering content. */
 .theme-footer {
     height: var(--footer-height);
     position: fixed;
@@ -402,7 +408,9 @@ body {
     border-radius: 50%;
     pointer-events: none;
     z-index: 0;
+    /* Keep animation but prevent it from contributing to page width */
     animation: slowMove 25s infinite alternate linear;
+    will-change: transform;
 }
 
 @keyframes slowMove {
@@ -433,14 +441,13 @@ body {
 
 /* ─── Tablet (≤ 992px): stack columns ────────────────────────────── */
 @media (max-width: 992px) {
-    /* FIX 7: On mobile the footer is static → no need for body padding-bottom */
     body {
         padding-bottom: 0;
+        overflow-x: hidden;
     }
 
     .main-layout {
         grid-template-columns: 1fr;
-        /* FIX 8: Remove fixed height — let content determine height naturally */
         height: auto;
         flex: none;
     }
@@ -449,12 +456,11 @@ body {
         padding: 60px 24px 40px;
         border-right: none;
         border-bottom: 1px solid var(--border);
-        /* FIX 9: Remove per-column scroll on mobile; body scrolls instead */
-        overflow: visible;
+        /* Clip glow-ball and particles — main cause of horizontal scroll */
+        overflow: hidden;
     }
 
     .hero-content {
-        /* FIX 10: Remove padding-top used for desktop centering; logo is absolute */
         padding-top: 56px;
     }
 
@@ -462,20 +468,24 @@ body {
         font-size: 64px;
     }
 
-    /* FIX 11: 2-column timer grid on tablet */
     .timer-grid {
         grid-template-columns: repeat(2, 1fr);
         max-width: 100%;
     }
 
+    /* Center the lone 5th box (Seconds) */
+    .timer-box:last-child {
+        grid-column: span 2 !important;
+        max-width: calc(50% - 6px);
+        margin: 0 auto;
+    }
+
     .sidebar {
         padding: 40px 24px;
         background: var(--bg);
-        /* FIX 12: Remove per-column scroll on mobile */
-        overflow: visible;
+        overflow-x: hidden;
     }
 
-    /* FIX 13: Footer becomes static on mobile so it doesn't overlap content */
     .theme-footer {
         position: static;
         height: auto;
@@ -506,18 +516,17 @@ body {
         letter-spacing: 1px;
     }
 
-    /* FIX 14: Keep 2-column grid but tighten gap on small screens */
     .timer-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
     }
 
     .timer-value {
-        font-size: 24px;
+        font-size: 28px;
     }
 
     .timer-box {
-        padding: 16px;
+        padding: 18px;
     }
 
     .rtl-name {
@@ -556,7 +565,6 @@ body {
         font-size: 40px;
     }
 
-    /* FIX 15: Stack timer to single column on very narrow screens */
     .timer-grid {
         grid-template-columns: 1fr 1fr;
         gap: 8px;
