@@ -2,13 +2,13 @@
 
 A fully static tribute website dedicated to the legendary **"القاضية ممكن"** moment from the 2020 CAF Champions League Final between Al Ahly and Zamalek.
 
-The website celebrates Mohamed Magdy Afsha’s iconic winning goal and tracks exactly how much time has passed since that historic moment.
+The website celebrates Mohamed Magdy Afsha's iconic winning goal and tracks exactly how much time has passed since that historic moment.
 
 ---
 
 ## Features
 
-- Live timer since Afsha’s winning goal
+- Live timer since Afsha's winning goal
 - Years, days, hours, minutes, and seconds counter
 - Fridays counter
 - Match overview and goals timeline
@@ -30,7 +30,7 @@ The website celebrates Mohamed Magdy Afsha’s iconic winning goal and tracks ex
 
 - **5'** — عمرو السولية
 - **31'** — شيكابالا
-- **86'** — أفشة
+- **85:45'** — أفشة
 
 ---
 
@@ -56,10 +56,7 @@ The website celebrates Mohamed Magdy Afsha’s iconic winning goal and tracks ex
 
 ## Run Locally
 
-Simply open:
-
-- index.html
-
+Simply open `index.html` in your browser.
 
 ---
 
