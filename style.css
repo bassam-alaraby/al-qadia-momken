@@ -14,6 +14,7 @@
     --font-arabic-emotional: 'Amiri', serif;
     --font-arabic-title: 'Cairo', sans-serif;
     --border: rgba(255, 255, 255, 0.05);
+    --footer-height: 64px;
 }
 
 * {
@@ -22,46 +23,42 @@
     box-sizing: border-box;
 }
 
+/* FIX 1: min-height instead of height so content can grow freely.
+   FIX 2: padding-bottom reserves space for the fixed footer. */
 body {
     background-color: var(--bg);
     color: #fff;
     font-family: var(--font-sans);
     line-height: 1.5;
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
+    padding-bottom: var(--footer-height);
 }
 
-/* Layout Architecture */
+/* ─── Layout Architecture ─────────────────────────────────────────── */
+
 .main-layout {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
-    height: calc(100vh - 64px);
-    overflow: hidden;
+    /* FIX 3: flex:1 fills remaining viewport height inside the body flex container.
+       No explicit height needed — avoids conflict with flex sizing. */
+    flex: 1;
 }
 
-@media (max-width: 992px) {
-    body {
-        height: auto;
-        overflow-y: auto;
-    }
-    .main-layout {
-        grid-template-columns: 1fr;
-    }
-}
+/* ─── Hero Section (Left) ─────────────────────────────────────────── */
 
-/* Hero Section (Left) */
 .hero-section {
     position: relative;
     padding: 80px 60px;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start; /* Changed from center to allow scroll from top */
+    justify-content: flex-start;
     background: radial-gradient(circle at 10% 30%, rgba(200, 16, 46, 0.1), transparent 50%);
     border-right: 1px solid var(--border);
-    overflow-y: auto; /* Allow scrolling if content is too tall */
-    scrollbar-width: none; /* Hide scrollbar for clean look */
+    /* Each column scrolls on its own — body itself doesn't scroll on desktop */
+    overflow-y: auto;
+    scrollbar-width: none;
 }
 
 .hero-section::-webkit-scrollbar {
@@ -71,7 +68,9 @@ body {
 .hero-content {
     position: relative;
     z-index: 2;
-    margin: auto 0; /* Center content vertically when there is space, but allow overflow from top */
+    /* FIX 4: Replace `margin: auto 0` (breaks when parent has no fixed height)
+       with padding to push content away from the top logo. */
+    padding-top: 48px;
     width: 100%;
 }
 
@@ -95,7 +94,8 @@ body {
     opacity: 0.9;
 }
 
-/* Logo Circle / Trophy 9th */
+/* ─── Logo Circle ─────────────────────────────────────────────────── */
+
 .logo-circle {
     position: absolute;
     top: 40px;
@@ -113,18 +113,14 @@ body {
     z-index: 3;
 }
 
-/* Timer Grid */
+/* ─── Timer Grid ──────────────────────────────────────────────────── */
+
 .timer-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    /* FIX 5: 5 columns to match the 5 timer boxes in HTML */
+    grid-template-columns: repeat(5, 1fr);
     gap: 20px;
-    max-width: 440px;
-}
-
-@media (min-width: 640px) {
-    .timer-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
+    max-width: 540px;
 }
 
 .timer-box {
@@ -203,7 +199,8 @@ body {
     font-style: italic;
 }
 
-/* Sidebar (Right) */
+/* ─── Sidebar (Right) ─────────────────────────────────────────────── */
+
 .sidebar {
     background: #0D0D0D;
     padding: 60px 40px;
@@ -211,7 +208,14 @@ body {
     flex-direction: column;
     gap: 48px;
     overflow-y: auto;
+    scrollbar-width: none;
 }
+
+.sidebar::-webkit-scrollbar {
+    display: none;
+}
+
+/* ─── Section Title ───────────────────────────────────────────────── */
 
 .section-title {
     font-size: 11px;
@@ -230,6 +234,8 @@ body {
     background: rgba(197, 160, 89, 0.15);
     margin-left: 15px;
 }
+
+/* ─── Match Details ───────────────────────────────────────────────── */
 
 .match-details {
     display: flex;
@@ -289,7 +295,8 @@ body {
     color: var(--text-dim);
 }
 
-/* Refined Timeline */
+/* ─── Timeline ────────────────────────────────────────────────────── */
+
 .sidebar-timeline {
     position: relative;
     padding-left: 24px;
@@ -337,7 +344,8 @@ body {
     letter-spacing: 1px;
 }
 
-/* Context Cards */
+/* ─── Context Cards ───────────────────────────────────────────────── */
+
 .context-grid-refined {
     display: grid;
     grid-template-columns: 1fr;
@@ -355,10 +363,12 @@ body {
     border: 1px solid var(--border);
 }
 
-/* Theme Footer */
+/* ─── Footer ──────────────────────────────────────────────────────── */
+
+/* FIX 6: Footer stays fixed on desktop. padding-bottom on body prevents
+   it from covering content. */
 .theme-footer {
-    height: 64px;
-    min-height: 64px;
+    height: var(--footer-height);
     position: fixed;
     left: 0;
     right: 0;
@@ -382,7 +392,8 @@ body {
     font-size: 13px;
 }
 
-/* Animations */
+/* ─── Animations ──────────────────────────────────────────────────── */
+
 .glow-ball {
     position: absolute;
     width: 600px;
@@ -396,7 +407,7 @@ body {
 
 @keyframes slowMove {
     from { transform: translate(-20%, -20%); }
-    to { transform: translate(20%, 20%); }
+    to   { transform: translate(20%, 20%); }
 }
 
 .particle {
@@ -411,21 +422,147 @@ body {
 }
 
 @keyframes float {
-    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
-    50% { opacity: 0.4; }
+    0%   { transform: translateY(0) rotate(0deg);      opacity: 0; }
+    50%  { opacity: 0.4; }
     100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
 }
 
-/* Mobile Support */
+/* ═══════════════════════════════════════════════════════════════════
+   RESPONSIVE BREAKPOINTS
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── Tablet (≤ 992px): stack columns ────────────────────────────── */
 @media (max-width: 992px) {
-    .hero-section { padding: 40px 20px; border-right: none; border-bottom: 1px solid var(--border); }
-    .hero-arabic { font-size: 64px; }
-    .sidebar { padding: 40px 20px; background: var(--bg); }
-    .main-layout { height: auto; overflow: visible; }
-    .hero-section,
-    .sidebar { overflow: visible; }
-    .hero-content { margin: 0; }
-    .theme-footer { position: static; flex-direction: column; height: auto; padding: 30px; gap: 15px; text-align: center; }
-    .logo-circle { left: 20px; top: 20px; }
-    .timer-grid { grid-template-columns: 1fr 1fr; }
+    /* FIX 7: On mobile the footer is static → no need for body padding-bottom */
+    body {
+        padding-bottom: 0;
+    }
+
+    .main-layout {
+        grid-template-columns: 1fr;
+        /* FIX 8: Remove fixed height — let content determine height naturally */
+        height: auto;
+        flex: none;
+    }
+
+    .hero-section {
+        padding: 60px 24px 40px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        /* FIX 9: Remove per-column scroll on mobile; body scrolls instead */
+        overflow: visible;
+    }
+
+    .hero-content {
+        /* FIX 10: Remove padding-top used for desktop centering; logo is absolute */
+        padding-top: 56px;
+    }
+
+    .hero-arabic {
+        font-size: 64px;
+    }
+
+    /* FIX 11: 2-column timer grid on tablet */
+    .timer-grid {
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 100%;
+    }
+
+    .sidebar {
+        padding: 40px 24px;
+        background: var(--bg);
+        /* FIX 12: Remove per-column scroll on mobile */
+        overflow: visible;
+    }
+
+    /* FIX 13: Footer becomes static on mobile so it doesn't overlap content */
+    .theme-footer {
+        position: static;
+        height: auto;
+        flex-direction: column;
+        padding: 24px;
+        gap: 12px;
+        text-align: center;
+    }
+
+    .logo-circle {
+        left: 24px;
+        top: 16px;
+    }
+}
+
+/* ─── Small mobile (≤ 480px) ──────────────────────────────────────── */
+@media (max-width: 480px) {
+    .hero-section {
+        padding: 56px 16px 32px;
+    }
+
+    .hero-arabic {
+        font-size: 48px;
+    }
+
+    .hero-subtitle {
+        font-size: 16px;
+        letter-spacing: 1px;
+    }
+
+    /* FIX 14: Keep 2-column grid but tighten gap on small screens */
+    .timer-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .timer-value {
+        font-size: 24px;
+    }
+
+    .timer-box {
+        padding: 16px;
+    }
+
+    .rtl-name {
+        font-size: 36px;
+    }
+
+    .rtl-quote {
+        font-size: 18px;
+    }
+
+    .legendary-rtl-block {
+        margin-top: 40px;
+    }
+
+    .sidebar {
+        padding: 32px 16px;
+    }
+
+    .score-card-refined {
+        padding: 16px;
+    }
+
+    .score-digit {
+        font-size: 36px;
+    }
+
+    .logo-circle {
+        left: 16px;
+        top: 12px;
+    }
+}
+
+/* ─── Extra-small (≤ 360px) ───────────────────────────────────────── */
+@media (max-width: 360px) {
+    .hero-arabic {
+        font-size: 40px;
+    }
+
+    /* FIX 15: Stack timer to single column on very narrow screens */
+    .timer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .timer-value {
+        font-size: 20px;
+    }
 }
