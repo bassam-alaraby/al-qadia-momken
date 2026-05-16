@@ -47,8 +47,7 @@ body {
 .main-layout {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
-    /* FIX 3: flex:1 fills remaining viewport height inside the body flex container.
-       No explicit height needed — avoids conflict with flex sizing. */
+    /* FIX 3: flex:1 fills remaining viewport height inside the body flex container. */
     flex: 1;
 }
 
@@ -62,7 +61,6 @@ body {
     justify-content: flex-start;
     background: radial-gradient(circle at 10% 30%, rgba(200, 16, 46, 0.1), transparent 50%);
     border-right: 1px solid var(--border);
-    /* Each column scrolls on its own — body itself doesn't scroll on desktop */
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
@@ -75,8 +73,6 @@ body {
 .hero-content {
     position: relative;
     z-index: 2;
-    /* FIX 4: Replace `margin: auto 0` (breaks when parent has no fixed height)
-       with padding to push content away from the top logo. */
     padding-top: 48px;
     width: 100%;
 }
@@ -124,10 +120,16 @@ body {
 
 .timer-grid {
     display: grid;
-    /* FIX 5: 5 columns to match the 5 timer boxes in HTML */
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 20px;
-    max-width: 540px;
+    max-width: 360px;
+}
+
+/* Seconds box always centered alone in its row */
+.timer-box:last-child {
+    grid-column: span 2 !important;
+    max-width: calc(50% - 10px);
+    margin: 0 auto;
 }
 
 .timer-box {
@@ -294,12 +296,16 @@ body {
 
 .detail-row {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: 4px;
     font-size: 14px;
     color: #fff;
 }
 
 .detail-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
     color: var(--text-dim);
 }
 
@@ -408,7 +414,6 @@ body {
     border-radius: 50%;
     pointer-events: none;
     z-index: 0;
-    /* Keep animation but prevent it from contributing to page width */
     animation: slowMove 25s infinite alternate linear;
     will-change: transform;
 }
@@ -456,7 +461,7 @@ body {
         padding: 60px 24px 40px;
         border-right: none;
         border-bottom: 1px solid var(--border);
-        /* Clip glow-ball and particles — main cause of horizontal scroll */
+        /* overflow:hidden clips the 600px glow-ball and particles */
         overflow: hidden;
     }
 
@@ -471,13 +476,6 @@ body {
     .timer-grid {
         grid-template-columns: repeat(2, 1fr);
         max-width: 100%;
-    }
-
-    /* Center the lone 5th box (Seconds) */
-    .timer-box:last-child {
-        grid-column: span 2 !important;
-        max-width: calc(50% - 6px);
-        margin: 0 auto;
     }
 
     .sidebar {
