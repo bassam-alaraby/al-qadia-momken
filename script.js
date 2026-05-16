@@ -8,9 +8,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const goalDate = new Date('2020-11-27T22:40:45+02:00');
 
     const timerElements = {
-        years: document.getElementById('years'),
-        days: document.getElementById('days'),
-        hours: document.getElementById('hours'),
+        years:   document.getElementById('years'),
+        days:    document.getElementById('days'),
+        hours:   document.getElementById('hours'),
         minutes: document.getElementById('minutes'),
         seconds: document.getElementById('seconds'),
         fridays: document.getElementById('fridays-count-box')
@@ -20,38 +20,46 @@ document.addEventListener('DOMContentLoaded', () => {
      * Updates the main live timer
      */
     function updateTimer() {
-        const now = new Date();
+        const now  = new Date();
         const diff = now - goalDate;
 
         if (diff < 0) return;
 
-        // Years calculation (approximate but accurate enough for display)
-        const years = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
-        
-        // Days calculation (remaining days after years)
-        const days = Math.floor((diff % (1000 * 60 * 60 * 24 * 365.25)) / (1000 * 60 * 60 * 24));
-        
-        // Time components
-        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        // FIX 1: Calculate years from actual calendar dates, not milliseconds.
+        // Using 365.25 caused days to occasionally exceed 365.
+        let years = now.getFullYear() - goalDate.getFullYear();
+        const anniversaryThisYear = new Date(goalDate);
+        anniversaryThisYear.setFullYear(now.getFullYear());
+        if (now < anniversaryThisYear) years--;
+
+        // Days remaining after the last full anniversary
+        const lastAnniversary = new Date(goalDate);
+        lastAnniversary.setFullYear(goalDate.getFullYear() + years);
+        const days = Math.floor((now - lastAnniversary) / (1000 * 60 * 60 * 24));
+
+        // Time-of-day components
+        const hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
         const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
         const seconds = Math.floor((diff % (1000 * 60)) / 1000);
 
         // Update DOM
-        if (timerElements.years) timerElements.years.textContent = years;
-        if (timerElements.days) timerElements.days.textContent = days;
-        if (timerElements.hours) timerElements.hours.textContent = String(hours).padStart(2, '0');
+        if (timerElements.years)   timerElements.years.textContent   = years;
+        if (timerElements.days)    timerElements.days.textContent    = days;
+        if (timerElements.hours)   timerElements.hours.textContent   = String(hours).padStart(2, '0');
         if (timerElements.minutes) timerElements.minutes.textContent = String(minutes).padStart(2, '0');
         if (timerElements.seconds) timerElements.seconds.textContent = String(seconds).padStart(2, '0');
-
-        setTimeout(updateTimer, 1000);
     }
+
+    // FIX 2: Use setInterval (runs once, no drift) instead of recursive setTimeout.
+    updateTimer();
+    setInterval(updateTimer, 1000);
 
     /**
      * Calculates total Fridays passed since the goal
      */
     function calculateFridays() {
         const start = new Date(goalDate);
-        const end = new Date();
+        const end   = new Date();
         let fridays = 0;
 
         // Move to the next Friday if start is not Friday
@@ -70,35 +78,38 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Initialize timer and Friday count
-    updateTimer();
     calculateFridays();
 
     /**
-     * Create floating particles
+     * Create floating particles + subtle glow on mousemove
      */
     function createParticles() {
-        const particleCount = 20;
         const hero = document.querySelector('.hero-section');
         if (!hero) return;
 
+        const particleCount = 20;
         for (let i = 0; i < particleCount; i++) {
             const particle = document.createElement('div');
             particle.className = 'particle';
-            
-            // Random position and animation delay
-            const left = Math.random() * 100;
-            const top = Math.random() * 100;
-            const duration = 10 + Math.random() * 20;
-            const delay = Math.random() * 5;
 
-            particle.style.left = `${left}%`;
-            particle.style.top = `${top}%`;
+            const left     = Math.random() * 100;
+            const top      = Math.random() * 100;
+            const duration = 10 + Math.random() * 20;
+            const delay    = Math.random() * 5;
+
+            particle.style.left              = `${left}%`;
+            particle.style.top               = `${top}%`;
             particle.style.animationDuration = `${duration}s`;
-            particle.style.animationDelay = `-${delay}s`;
+            particle.style.animationDelay    = `-${delay}s`;
 
             hero.appendChild(particle);
         }
+
+        hero.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth)  * 100;
+            const y = (e.clientY / window.innerHeight) * 100;
+            hero.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(193, 39, 45, 0.15) 0%, transparent 70%)`;
+        });
     }
 
     createParticles();
@@ -107,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * Scroll Reveal Animations
      */
     const observerOptions = {
-        threshold: 0.1,
+        threshold:  0.1,
         rootMargin: '0px 0px -50px 0px'
     };
 
@@ -115,28 +126,11 @@ document.addEventListener('DOMContentLoaded', () => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('revealed');
-                // Optional: stop observing once revealed
-                // revealObserver.unobserve(entry.target);
             }
         });
     }, observerOptions);
 
-    // Observe all timeline items and sections we want to animate
     document.querySelectorAll('.timeline-item-refined, .context-card-refined').forEach(el => {
         revealObserver.observe(el);
     });
-
-    /**
-     * Smooth Background Interactions
-     * Subtle glow following mouse position (optional premium touch)
-     */
-    const hero = document.querySelector('.hero-section');
-    if (hero) {
-        hero.addEventListener('mousemove', (e) => {
-            const { clientX, clientY } = e;
-            const x = (clientX / window.innerWidth) * 100;
-            const y = (clientY / window.innerHeight) * 100;
-            hero.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(193, 39, 45, 0.15) 0%, transparent 70%)`;
-        });
-    }
 });
