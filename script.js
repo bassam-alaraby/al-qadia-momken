@@ -38,9 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const days = Math.floor((now - lastAnniversary) / (1000 * 60 * 60 * 24));
 
         // Time-of-day components
-        const hours   = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        const timeSince = now - lastAnniversary;
+        const hours   = Math.floor((timeSince % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((timeSince % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((timeSince % (1000 * 60)) / 1000);
 
         // Update DOM
         if (timerElements.years)   timerElements.years.textContent   = years;
@@ -50,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (timerElements.seconds) timerElements.seconds.textContent = String(seconds).padStart(2, '0');
     }
 
-    // FIX 2: Use setInterval (runs once, no drift) instead of recursive setTimeout.
+    // FIX 2: Use setInterval (repeats every second) instead of recursive setTimeout.
     updateTimer();
     setInterval(updateTimer, 1000);
 
