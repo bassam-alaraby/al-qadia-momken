@@ -403,6 +403,11 @@ body {
     font-size: 13px;
 }
 
+.arabic-emotional {
+   font-size: 14px;
+   opacity: 0.6;
+}
+
 /* ─── Animations ──────────────────────────────────────────────────── */
 
 .glow-ball {
