@@ -1,6 +1,5 @@
 /**
  * Al Qadia Momken - Tribute Site Script
- * Pure Vanilla JavaScript
  */
 
 document.addEventListener('DOMContentLoaded', () => {
